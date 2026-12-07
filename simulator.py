@@ -96,7 +96,13 @@ class RetirementSimulator:
         ruined = np.zeros(c.simulations, dtype=bool)
         for y in range(c.years):
             withdrawal = c.annual_withdrawal * (1.0 + c.annual_inflation) ** y
-            balance = (balance - withdrawal) * (1.0 + credited[:, y] - c.annual_fee)
+            after_withdrawal = balance - withdrawal
+            # A fee on top of a total loss must not turn an overdrawn (negative)
+            # balance positive, so the growth factor never drops below zero and
+            # an overdraft counts as ruin before growth is applied.
+            growth = np.maximum(1.0 + credited[:, y] - c.annual_fee, 0.0)
+            ruined |= after_withdrawal <= 0
+            balance = after_withdrawal * growth
             ruined |= balance <= 0
             balance = np.where(ruined, 0.0, balance)
         return {

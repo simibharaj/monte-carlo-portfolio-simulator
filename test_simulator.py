@@ -155,3 +155,27 @@ def test_config_rejects_out_of_domain_scenario_values(field, value, message):
 def test_config_requires_positive_integer_dimensions(field, value):
     with pytest.raises(ValueError, match=f"{field} must be a positive integer"):
         SimulationConfig(**{field: value})
+
+
+def test_overdraft_is_ruin_even_when_fee_exceeds_total_loss():
+    cfg = SimulationConfig(
+        starting_balance=10.0, annual_withdrawal=20.0, years=1,
+        simulations=1, annual_fee=0.02, seed=1,
+    )
+    sim = RetirementSimulator(cfg)
+    sim.returns[:] = -1.0  # total loss; growth factor would be -0.02 without a floor
+    result = sim.run_market()
+    assert result["success_rate_pct"] == 0.0
+    assert result["median_terminal_wealth"] == 0.0
+
+
+def test_fee_larger_than_return_cannot_create_negative_balance():
+    cfg = SimulationConfig(
+        starting_balance=100.0, annual_withdrawal=0.0, years=2,
+        simulations=1, annual_fee=0.05, seed=1,
+    )
+    sim = RetirementSimulator(cfg)
+    sim.returns[:] = -0.97  # 1 - 0.97 - 0.05 < 0
+    result = sim.run_market()
+    assert result["success_rate_pct"] == 0.0
+    assert result["p10_terminal_wealth"] == 0.0
