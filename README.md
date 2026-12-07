@@ -8,7 +8,12 @@ pip install -r requirements.txt -r requirements-dev.txt
 python simulator.py
 pytest
 ```
-Results are reproducible (fixed random seed, configurable). Set `annual_inflation` in `SimulationConfig` to increase withdrawals each year (for example, `0.02` for 2%); the default `0.0` keeps withdrawals fixed. Returns remain nominal, and inflation adjusts withdrawals only.
+Results are reproducible (fixed random seed, configurable). Every config field is also a command-line option, for example:
+```
+python simulator.py --annual-fee 0.01 --annual-inflation 0.02 --distribution student_t --cap 0.08
+python simulator.py --help
+```
+Invalid settings print a one-line error and exit with status 2. Set `annual_inflation` in `SimulationConfig` to increase withdrawals each year (for example, `0.02` for 2%); the default `0.0` keeps withdrawals fixed. Returns remain nominal, and inflation adjusts withdrawals only.
 
 ## Compare return distributions
 

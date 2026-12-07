@@ -179,3 +179,26 @@ def test_fee_larger_than_return_cannot_create_negative_balance():
     result = sim.run_market()
     assert result["success_rate_pct"] == 0.0
     assert result["p10_terminal_wealth"] == 0.0
+
+
+def test_cli_runs_with_overrides(capsys):
+    from simulator import main
+    assert main(["--simulations", "200", "--years", "10", "--annual-fee", "0.01"]) == 0
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert len(lines) == 2
+    assert "Full market exposure" in lines[0]
+    assert "Floor 0.0% / cap 9.5%" in lines[1]
+
+
+def test_cli_reports_invalid_config_without_traceback(capsys):
+    from simulator import main
+    assert main(["--years", "0"]) == 2
+    assert "years must be a positive integer" in capsys.readouterr().out
+
+
+def test_cli_default_matches_library_default(capsys):
+    from simulator import main
+    main(["--simulations", "500"])
+    out = capsys.readouterr().out
+    sim = RetirementSimulator(SimulationConfig(simulations=500))
+    assert str(sim.run_market()) in out

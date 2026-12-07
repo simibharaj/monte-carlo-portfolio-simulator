@@ -125,7 +125,57 @@ class RetirementSimulator:
         return self._run(credited, f"Floor {floor*100:.1f}% / cap {cap*100:.1f}%")
 
 
-if __name__ == "__main__":
-    sim = RetirementSimulator()
-    for r in (sim.run_market(), sim.run_floor_cap()):
+def build_arg_parser():
+    """Command-line options mapped onto SimulationConfig fields."""
+    import argparse
+
+    d = SimulationConfig.__dataclass_fields__
+    parser = argparse.ArgumentParser(
+        description="Educational Monte Carlo comparison of full market exposure and a floor/cap strategy."
+    )
+    parser.add_argument("--starting-balance", type=float, default=d["starting_balance"].default)
+    parser.add_argument("--annual-withdrawal", type=float, default=d["annual_withdrawal"].default)
+    parser.add_argument("--years", type=int, default=d["years"].default)
+    parser.add_argument("--simulations", type=int, default=d["simulations"].default)
+    parser.add_argument("--mean-return", type=float, default=d["mean_return"].default)
+    parser.add_argument("--volatility", type=float, default=d["volatility"].default)
+    parser.add_argument(
+        "--distribution", choices=("normal", "student_t"), default=d["return_distribution"].default
+    )
+    parser.add_argument("--student-t-df", type=float, default=d["student_t_df"].default)
+    parser.add_argument("--annual-fee", type=float, default=d["annual_fee"].default)
+    parser.add_argument("--annual-inflation", type=float, default=d["annual_inflation"].default)
+    parser.add_argument("--seed", type=int, default=d["seed"].default)
+    parser.add_argument("--floor", type=float, default=0.0, help="annual floor rate, e.g. 0.0")
+    parser.add_argument("--cap", type=float, default=0.095, help="annual cap rate, e.g. 0.095")
+    return parser
+
+
+def main(argv=None):
+    args = build_arg_parser().parse_args(argv)
+    try:
+        cfg = SimulationConfig(
+            starting_balance=args.starting_balance,
+            annual_withdrawal=args.annual_withdrawal,
+            years=args.years,
+            simulations=args.simulations,
+            mean_return=args.mean_return,
+            volatility=args.volatility,
+            return_distribution=args.distribution,
+            student_t_df=args.student_t_df,
+            annual_fee=args.annual_fee,
+            annual_inflation=args.annual_inflation,
+            seed=args.seed,
+        )
+        sim = RetirementSimulator(cfg)
+        results = [sim.run_market(), sim.run_floor_cap(args.floor, args.cap)]
+    except ValueError as error:
+        print(f"error: {error}")
+        return 2
+    for r in results:
         print(r)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
