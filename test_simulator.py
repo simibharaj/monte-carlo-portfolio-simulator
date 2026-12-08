@@ -124,6 +124,20 @@ def test_config_rejects_non_finite_scenario_values(field, value):
 
 
 @pytest.mark.parametrize(
+    "field, value",
+    [
+        ("starting_balance", "not a number"),
+        ("annual_withdrawal", True),
+        ("mean_return", None),
+        ("volatility", np.bool_(False)),
+    ],
+)
+def test_config_rejects_non_numeric_scenario_values(field, value):
+    with pytest.raises(ValueError, match=f"{field} must be a number"):
+        SimulationConfig(**{field: value})
+
+
+@pytest.mark.parametrize(
     "field, value, message",
     [
         ("starting_balance", -1, "starting_balance must be non-negative"),

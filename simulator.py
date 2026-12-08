@@ -49,6 +49,10 @@ class SimulationConfig:
             ("annual_inflation", self.annual_inflation),
         )
         for name, value in numeric_fields:
+            if isinstance(value, (bool, np.bool_)) or not isinstance(
+                value, (int, float, np.integer, np.floating)
+            ):
+                raise ValueError(f"{name} must be a number")
             if not np.isfinite(value):
                 raise ValueError(f"{name} must be finite")
 
