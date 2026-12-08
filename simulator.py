@@ -69,6 +69,14 @@ class SimulationConfig:
         if self.annual_inflation < -1:
             raise ValueError("annual_inflation must be at least -1")
 
+        if self.seed is not None and (
+            isinstance(self.seed, (bool, np.bool_))
+            or not isinstance(self.seed, (int, np.integer))
+        ):
+            raise ValueError("seed must be a non-negative integer or None")
+        if self.seed is not None and self.seed < 0:
+            raise ValueError("seed must be a non-negative integer or None")
+
         if self.return_distribution not in {"normal", "student_t"}:
             raise ValueError("return_distribution must be 'normal' or 'student_t'")
         if self.return_distribution == "student_t" and (

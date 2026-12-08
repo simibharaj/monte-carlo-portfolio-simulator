@@ -171,6 +171,17 @@ def test_config_requires_positive_integer_dimensions(field, value):
         SimulationConfig(**{field: value})
 
 
+@pytest.mark.parametrize("seed", [-1, 1.5, True, "42"])
+def test_config_rejects_invalid_seed_values(seed):
+    with pytest.raises(ValueError, match="seed must be a non-negative integer or None"):
+        SimulationConfig(seed=seed)
+
+
+def test_config_accepts_none_and_numpy_integer_seeds():
+    assert SimulationConfig(seed=None).seed is None
+    assert SimulationConfig(seed=np.int64(42)).seed == 42
+
+
 def test_overdraft_is_ruin_even_when_fee_exceeds_total_loss():
     cfg = SimulationConfig(
         starting_balance=10.0, annual_withdrawal=20.0, years=1,
