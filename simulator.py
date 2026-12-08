@@ -9,6 +9,8 @@ This is a teaching model. It is NOT a product illustration or advice.
 from dataclasses import dataclass
 from typing import Dict, Optional
 
+import json
+
 import numpy as np
 
 
@@ -160,6 +162,7 @@ def build_arg_parser():
     parser.add_argument("--seed", type=int, default=d["seed"].default)
     parser.add_argument("--floor", type=float, default=0.0, help="annual floor rate, e.g. 0.0")
     parser.add_argument("--cap", type=float, default=0.095, help="annual cap rate, e.g. 0.095")
+    parser.add_argument("--json", action="store_true", help="print results as a JSON array")
     return parser
 
 
@@ -184,8 +187,11 @@ def main(argv=None):
     except ValueError as error:
         print(f"error: {error}")
         return 2
-    for r in results:
-        print(r)
+    if args.json:
+        print(json.dumps(results, indent=2))
+    else:
+        for r in results:
+            print(r)
     return 0
 
 

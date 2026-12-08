@@ -13,7 +13,11 @@ Results are reproducible (fixed random seed, configurable). Every config field i
 python simulator.py --annual-fee 0.01 --annual-inflation 0.02 --distribution student_t --cap 0.08
 python simulator.py --help
 ```
-Invalid settings print a one-line error and exit with status 2. Set `annual_inflation` in `SimulationConfig` to increase withdrawals each year (for example, `0.02` for 2%); the default `0.0` keeps withdrawals fixed. Returns remain nominal, and inflation adjusts withdrawals only.
+Invalid settings print a one-line error and exit with status 2. Add `--json` to emit the two strategy results as a machine-readable JSON array:
+```
+python simulator.py --simulations 500 --json
+```
+Set `annual_inflation` in `SimulationConfig` to increase withdrawals each year (for example, `0.02` for 2%); the default `0.0` keeps withdrawals fixed. Returns remain nominal, and inflation adjusts withdrawals only.
 
 ## Compare return distributions
 

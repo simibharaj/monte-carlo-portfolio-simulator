@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 from simulator import RetirementSimulator, SimulationConfig
@@ -213,6 +215,16 @@ def test_cli_runs_with_overrides(capsys):
     assert len(lines) == 2
     assert "Full market exposure" in lines[0]
     assert "Floor 0.0% / cap 9.5%" in lines[1]
+
+
+def test_cli_json_output_is_machine_readable(capsys):
+    from simulator import main
+    assert main(["--simulations", "10", "--years", "2", "--json"]) == 0
+    results = json.loads(capsys.readouterr().out)
+    assert len(results) == 2
+    assert results[0]["strategy"] == "Full market exposure"
+    assert results[1]["strategy"] == "Floor 0.0% / cap 9.5%"
+    assert all("success_rate_pct" in result for result in results)
 
 
 def test_cli_reports_invalid_config_without_traceback(capsys):
