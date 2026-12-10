@@ -82,12 +82,30 @@ def test_unknown_return_distribution_is_rejected():
         (0.20, 0.05, "floor must be less than or equal to cap"),
         (float("nan"), 0.05, "floor and cap must be finite rates"),
         (0.0, float("inf"), "floor and cap must be finite rates"),
+        (-1.01, 0.05, "floor must be at least -1"),
+        ("0", 0.05, "floor and cap must be numeric rates"),
+        (0.0, True, "floor and cap must be numeric rates"),
     ],
 )
 def test_floor_cap_rejects_invalid_bounds(floor, cap, message):
     sim = RetirementSimulator(SimulationConfig(simulations=10))
     with pytest.raises(ValueError, match=message):
         sim.run_floor_cap(floor=floor, cap=cap)
+
+
+def test_total_loss_floor_is_a_valid_simple_return_boundary():
+    cfg = SimulationConfig(
+        starting_balance=100.0,
+        annual_withdrawal=0.0,
+        years=1,
+        simulations=1,
+        mean_return=0.0,
+        volatility=0.0,
+    )
+    sim = RetirementSimulator(cfg)
+    sim.returns[:] = -1.0
+    result = sim.run_floor_cap(floor=-1.0, cap=0.0)
+    assert result["median_terminal_wealth"] == 0.0
 
 
 def test_equal_floor_and_cap_is_valid():
