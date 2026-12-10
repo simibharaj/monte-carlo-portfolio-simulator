@@ -65,6 +65,12 @@ def test_student_t_rejects_degrees_of_freedom_without_finite_variance():
         SimulationConfig(return_distribution="student_t", student_t_df=2)
 
 
+@pytest.mark.parametrize("value", ["5", None, True, np.bool_(False)])
+def test_student_t_rejects_non_numeric_degrees_of_freedom(value):
+    with pytest.raises(ValueError, match="student_t_df must be a number"):
+        SimulationConfig(return_distribution="student_t", student_t_df=value)
+
+
 def test_unknown_return_distribution_is_rejected():
     with pytest.raises(ValueError, match="return_distribution"):
         SimulationConfig(return_distribution="lognormal")

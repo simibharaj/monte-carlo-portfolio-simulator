@@ -81,10 +81,13 @@ class SimulationConfig:
 
         if self.return_distribution not in {"normal", "student_t"}:
             raise ValueError("return_distribution must be 'normal' or 'student_t'")
-        if self.return_distribution == "student_t" and (
-            not np.isfinite(self.student_t_df) or self.student_t_df <= 2
-        ):
-            raise ValueError("student_t_df must be finite and > 2 for finite variance")
+        if self.return_distribution == "student_t":
+            if isinstance(self.student_t_df, (bool, np.bool_)) or not isinstance(
+                self.student_t_df, (int, float, np.integer, np.floating)
+            ):
+                raise ValueError("student_t_df must be a number")
+            if not np.isfinite(self.student_t_df) or self.student_t_df <= 2:
+                raise ValueError("student_t_df must be finite and > 2 for finite variance")
 
 
 class RetirementSimulator:
