@@ -79,7 +79,10 @@ class SimulationConfig:
         if self.seed is not None and self.seed < 0:
             raise ValueError("seed must be a non-negative integer or None")
 
-        if self.return_distribution not in {"normal", "student_t"}:
+        if (
+            not isinstance(self.return_distribution, str)
+            or self.return_distribution not in {"normal", "student_t"}
+        ):
             raise ValueError("return_distribution must be 'normal' or 'student_t'")
         if self.return_distribution == "student_t":
             if isinstance(self.student_t_df, (bool, np.bool_)) or not isinstance(

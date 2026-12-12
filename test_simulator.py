@@ -91,6 +91,12 @@ def test_unknown_return_distribution_is_rejected():
         SimulationConfig(return_distribution="lognormal")
 
 
+@pytest.mark.parametrize("distribution", [[], {}])
+def test_non_string_return_distribution_raises_value_error(distribution):
+    with pytest.raises(ValueError, match="return_distribution must be"):
+        SimulationConfig(return_distribution=distribution)
+
+
 @pytest.mark.parametrize(
     "floor, cap, message",
     [
