@@ -17,6 +17,8 @@ Invalid settings print a one-line error and exit with status 2. Add `--json` to 
 ```
 python simulator.py --simulations 500 --json
 ```
+
+Each strategy result includes terminal-wealth percentiles at the 10th, 50th (median), and 90th percentile, alongside its success rate.
 Set `annual_inflation` in `SimulationConfig` to increase withdrawals each year (for example, `0.02` for 2%); the default `0.0` keeps withdrawals fixed. Returns remain nominal, and inflation adjusts withdrawals only.
 
 ## Compare return distributions

@@ -127,6 +127,7 @@ class RetirementSimulator:
             "success_rate_pct": round(float((~ruined).mean() * 100), 2),
             "median_terminal_wealth": round(float(np.median(balance)), 2),
             "p10_terminal_wealth": round(float(np.percentile(balance, 10)), 2),
+            "p90_terminal_wealth": round(float(np.percentile(balance, 90)), 2),
         }
 
     def run_market(self) -> Dict[str, float]:

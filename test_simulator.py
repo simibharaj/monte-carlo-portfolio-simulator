@@ -14,6 +14,21 @@ def test_no_withdrawals_floor_never_loses_money():
     r = RetirementSimulator(cfg).run_floor_cap(floor=0.0, cap=0.095)
     assert r["p10_terminal_wealth"] >= cfg.starting_balance
 
+def test_result_reports_90th_percentile_terminal_wealth():
+    cfg = SimulationConfig(
+        starting_balance=100.0,
+        annual_withdrawal=0.0,
+        years=1,
+        simulations=10,
+        mean_return=0.0,
+        volatility=0.0,
+    )
+    sim = RetirementSimulator(cfg)
+    sim.returns = np.arange(10, dtype=float).reshape(10, 1) / 10
+    expected = round(float(np.percentile(100.0 * (1.0 + sim.returns[:, 0]), 90)), 2)
+    assert sim.run_market()["p90_terminal_wealth"] == expected == 181.0
+
+
 def test_success_rate_is_a_percentage():
     r = RetirementSimulator(SimulationConfig(simulations=500)).run_market()
     assert 0 <= r["success_rate_pct"] <= 100
