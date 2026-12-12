@@ -11,9 +11,10 @@ pytest
 Results are reproducible (fixed random seed, configurable). Every config field is also a command-line option, for example:
 ```
 python simulator.py --annual-fee 0.01 --annual-inflation 0.02 --distribution student_t --cap 0.08
+python simulator.py --seed none --simulations 500
 python simulator.py --help
 ```
-Invalid settings print a one-line error and exit with status 2. Add `--json` to emit the two strategy results as a machine-readable JSON array:
+The default seed (`42`) makes results reproducible; pass `--seed none` to use fresh random entropy instead. Invalid settings print a one-line error and exit with status 2. Add `--json` to emit the two strategy results as a machine-readable JSON array:
 ```
 python simulator.py --simulations 500 --json
 ```

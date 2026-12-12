@@ -150,6 +150,13 @@ class RetirementSimulator:
         return self._run(credited, f"Floor {floor*100:.1f}% / cap {cap*100:.1f}%")
 
 
+def _parse_seed(value: str) -> Optional[int]:
+    """Parse an integer seed, or ``none`` to let NumPy choose fresh entropy."""
+    if value.casefold() == "none":
+        return None
+    return int(value)
+
+
 def build_arg_parser():
     """Command-line options mapped onto SimulationConfig fields."""
     import argparse
@@ -170,7 +177,7 @@ def build_arg_parser():
     parser.add_argument("--student-t-df", type=float, default=d["student_t_df"].default)
     parser.add_argument("--annual-fee", type=float, default=d["annual_fee"].default)
     parser.add_argument("--annual-inflation", type=float, default=d["annual_inflation"].default)
-    parser.add_argument("--seed", type=int, default=d["seed"].default)
+    parser.add_argument("--seed", type=_parse_seed, default=d["seed"].default, help="integer seed, or none for fresh random entropy")
     parser.add_argument("--floor", type=float, default=0.0, help="annual floor rate, e.g. 0.0")
     parser.add_argument("--cap", type=float, default=0.095, help="annual cap rate, e.g. 0.095")
     parser.add_argument("--json", action="store_true", help="print results as a JSON array")

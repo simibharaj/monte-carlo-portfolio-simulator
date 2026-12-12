@@ -247,6 +247,15 @@ def test_fee_larger_than_return_cannot_create_negative_balance():
     assert result["p10_terminal_wealth"] == 0.0
 
 
+def test_cli_accepts_none_for_a_fresh_random_seed(capsys):
+    from simulator import build_arg_parser, main
+
+    assert build_arg_parser().parse_args(["--seed", "none"]).seed is None
+    assert build_arg_parser().parse_args([]).seed == 42
+    assert main(["--seed", "none", "--simulations", "10", "--years", "1"]) == 0
+    assert len(capsys.readouterr().out.strip().splitlines()) == 2
+
+
 def test_cli_runs_with_overrides(capsys):
     from simulator import main
     assert main(["--simulations", "200", "--years", "10", "--annual-fee", "0.01"]) == 0
