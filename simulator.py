@@ -123,7 +123,10 @@ class RetirementSimulator:
             # an overdraft counts as ruin before growth is applied.
             growth = np.maximum(1.0 + credited[:, y] - c.annual_fee, 0.0)
             ruined |= after_withdrawal <= 0
-            balance = after_withdrawal * growth
+            with np.errstate(over="ignore", invalid="ignore"):
+                balance = after_withdrawal * growth
+            if np.any(~np.isfinite(balance) & ~ruined):
+                raise ValueError("simulation balance exceeded the finite numeric range")
             ruined |= balance <= 0
             balance = np.where(ruined, 0.0, balance)
         return {

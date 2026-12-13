@@ -272,6 +272,19 @@ def test_cli_validation_errors_go_to_stderr_in_json_mode(capsys):
     assert captured.err == "error: starting_balance must be non-negative\n"
 
 
+def test_simulation_rejects_overflowing_terminal_wealth():
+    cfg = SimulationConfig(
+        starting_balance=1e308,
+        annual_withdrawal=0,
+        years=2,
+        simulations=1,
+        mean_return=0.5,
+        volatility=0,
+    )
+    with pytest.raises(ValueError, match="simulation balance exceeded the finite numeric range"):
+        RetirementSimulator(cfg).run_market()
+
+
 def test_cli_runs_with_overrides(capsys):
     from simulator import main
     assert main(["--simulations", "200", "--years", "10", "--annual-fee", "0.01"]) == 0
