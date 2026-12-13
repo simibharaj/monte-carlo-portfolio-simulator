@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Dict, Optional
 
 import json
+import sys
 
 import numpy as np
 
@@ -206,7 +207,7 @@ def main(argv=None):
         sim = RetirementSimulator(cfg)
         results = [sim.run_market(), sim.run_floor_cap(args.floor, args.cap)]
     except ValueError as error:
-        print(f"error: {error}")
+        print(f"error: {error}", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(results, indent=2))

@@ -262,6 +262,15 @@ def test_cli_accepts_none_for_a_fresh_random_seed(capsys):
     assert len(capsys.readouterr().out.strip().splitlines()) == 2
 
 
+def test_cli_validation_errors_go_to_stderr_in_json_mode(capsys):
+    from simulator import main
+
+    assert main(["--starting-balance", "-1", "--json"]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == "error: starting_balance must be non-negative\n"
+
+
 def test_cli_runs_with_overrides(capsys):
     from simulator import main
     assert main(["--simulations", "200", "--years", "10", "--annual-fee", "0.01"]) == 0
@@ -284,7 +293,9 @@ def test_cli_json_output_is_machine_readable(capsys):
 def test_cli_reports_invalid_config_without_traceback(capsys):
     from simulator import main
     assert main(["--years", "0"]) == 2
-    assert "years must be a positive integer" in capsys.readouterr().out
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "years must be a positive integer" in captured.err
 
 
 def test_cli_default_matches_library_default(capsys):
