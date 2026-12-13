@@ -104,6 +104,7 @@ def test_non_string_return_distribution_raises_value_error(distribution):
         (float("nan"), 0.05, "floor and cap must be finite rates"),
         (0.0, float("inf"), "floor and cap must be finite rates"),
         (-1.01, 0.05, "floor must be at least -1"),
+        (-1.0, -1.01, "cap must be at least -1"),
         ("0", 0.05, "floor and cap must be numeric rates"),
         (0.0, True, "floor and cap must be numeric rates"),
     ],

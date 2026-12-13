@@ -148,6 +148,8 @@ class RetirementSimulator:
             raise ValueError("floor and cap must be finite rates")
         if floor < -1.0:
             raise ValueError("floor must be at least -1 for simple returns")
+        if cap < -1.0:
+            raise ValueError("cap must be at least -1 for simple returns")
         if floor > cap:
             raise ValueError("floor must be less than or equal to cap")
         credited = np.clip(self.returns, floor, cap)
