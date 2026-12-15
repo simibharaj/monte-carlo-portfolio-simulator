@@ -285,6 +285,39 @@ def test_simulation_rejects_overflowing_terminal_wealth():
         RetirementSimulator(cfg).run_market()
 
 
+def test_inflation_adjusted_withdrawal_overflow_is_a_clear_library_error():
+    cfg = SimulationConfig(
+        starting_balance=100.0,
+        annual_withdrawal=1.0,
+        years=3,
+        simulations=1,
+        mean_return=0.0,
+        volatility=0.0,
+        annual_inflation=1e308,
+    )
+    with pytest.raises(ValueError, match="inflation-adjusted withdrawal exceeded the finite numeric range"):
+        RetirementSimulator(cfg).run_market()
+
+
+def test_cli_reports_inflation_overflow_without_traceback(capsys):
+    from simulator import main
+
+    exit_code = main([
+        "--starting-balance", "100",
+        "--annual-withdrawal", "1",
+        "--years", "3",
+        "--simulations", "1",
+        "--mean-return", "0",
+        "--volatility", "0",
+        "--annual-inflation", "1e308",
+        "--json",
+    ])
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert captured.out == ""
+    assert captured.err == "error: inflation-adjusted withdrawal exceeded the finite numeric range\n"
+
+
 def test_cli_runs_with_overrides(capsys):
     from simulator import main
     assert main(["--simulations", "200", "--years", "10", "--annual-fee", "0.01"]) == 0

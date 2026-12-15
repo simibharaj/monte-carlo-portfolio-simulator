@@ -116,7 +116,19 @@ class RetirementSimulator:
         balance = np.full(c.simulations, c.starting_balance, dtype=float)
         ruined = np.zeros(c.simulations, dtype=bool)
         for y in range(c.years):
-            withdrawal = c.annual_withdrawal * (1.0 + c.annual_inflation) ** y
+            if c.annual_withdrawal == 0:
+                withdrawal = 0.0
+            else:
+                try:
+                    withdrawal = c.annual_withdrawal * (1.0 + c.annual_inflation) ** y
+                except OverflowError:
+                    raise ValueError(
+                        "inflation-adjusted withdrawal exceeded the finite numeric range"
+                    ) from None
+                if not np.isfinite(withdrawal):
+                    raise ValueError(
+                        "inflation-adjusted withdrawal exceeded the finite numeric range"
+                    )
             after_withdrawal = balance - withdrawal
             # A fee on top of a total loss must not turn an overdrawn (negative)
             # balance positive, so the growth factor never drops below zero and
